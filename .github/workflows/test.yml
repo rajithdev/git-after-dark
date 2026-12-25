@@ -44,3 +44,18 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: "traces-${{ matrix.project }}", path: test-results, retention-days: 7 }
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - id: person
+        uses: ./
+        with: { target: rajithdev, theme: aurora, output: out/person.svg, commit: false }
+      - id: repo
+        uses: ./
+        with: { target: sindresorhus/is, by: contributors, output: out/repo.gif, width: 320, height: 160, commit: false }
+      - run: test "$PERSON" = true && test "$REPO" = true && head -c 5 out/person.svg | grep -q '<svg ' && head -c 6 out/repo.gif | grep -q GIF89a
+        env: { PERSON: "${{ steps.person.outputs.changed }}", REPO: "${{ steps.repo.outputs.changed }}" }
+      - uses: actions/upload-artifact@v7
+        with: { name: cities, path: out, retention-days: 7 }

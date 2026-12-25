@@ -1,0 +1,16 @@
+name: Self-portrait
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  city:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rajithdev/git-after-dark@v1
+        with:
+          theme: ember
+          output: docs/images/self.svg

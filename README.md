@@ -145,6 +145,10 @@ The site has no analytics, cookies or backend. Apart from loading the page itsel
 
 ## Contributing
 
+This repository, redrawn every night by its own Action:
+
+![git-after-dark drawn as a small pixel-art city](docs/images/self.svg)
+
 New themes, tower shapes and landmarks are good places to start, and none of them need a build step. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/rajithdev/git-after-dark/labels/good%20first%20issue). Plans live in [ROADMAP.md](ROADMAP.md).
 
 ```sh
