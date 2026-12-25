@@ -24,7 +24,7 @@ jobs:
         env: { GITHUB_TOKEN: "${{ github.token }}" }
       - run: node --test test/site.test.js
       - run: mkdir _site && cp -r web/. _site/ && cp -r src _site/src && rm _site/src/*.mjs _site/src/local.js _site/src/link.js && touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
   deploy:
     needs: build
     runs-on: ubuntu-latest
