@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050820">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Git After Dark: see the city your code built</title>
+<meta name="description" content="Paste a GitHub repository or username and watch its history become an animated pixel-art city. Free, open source, no account needed.">
+<link rel="canonical" href="https://rajithdev.github.io/git-after-dark/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What does your codebase look like at night?">
+<meta property="og:description" content="Turn any public GitHub repository or profile into an animated pixel-art city.">
+<meta property="og:url" content="https://rajithdev.github.io/git-after-dark/">
+<meta property="og:image" content="https://rajithdev.github.io/git-after-dark/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel-art city skyline at night, drawn from a repository's commits">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<a class="skip" href="#records">Skip to the numbers</a>
+
+<section class="stage" id="stage" aria-label="City">
+  <div class="view" id="view"><canvas id="city" tabindex="0" role="img" aria-label="Pixel-art city"></canvas></div>
+  <div class="view second" id="view2" hidden><canvas id="city2" tabindex="0" role="img" aria-label="Second pixel-art city"></canvas></div>
+
+  <header>
+    <a class="brand" href="./" id="brand" aria-label="Git After Dark, home">
+      <svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true" shape-rendering="crispEdges"><path fill="#a88aff" d="M1 29V15h8v14zm10 0V7h5V1h2v6h3v22zm12 0V12h9v17z"/><path fill="#151329" d="M4 18h2v3H4zm0 6h2v3H4zm10-13h4v3h-4zm0 6h4v3h-4zm0 6h4v6h-4zm12-8h3v3h-3zm0 6h3v3h-3z"/><path fill="#ffd7a3" d="M27 1h2v6h-2zm-2 2h6v2h-6zM14 11h4v3h-4z"/></svg>
+      <span>Git After Dark</span>
+    </a>
+    <nav aria-label="Main" class="online">
+      <a href="#explore">Explore</a><a href="#compare">Compare</a><a href="#readme">README</a>
+      <a class="star" href="https://github.com/rajithdev/git-after-dark" rel="noopener"><svg viewBox="0 0 11 11" width="14" height="14" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v2h1v2h4v1h-1v1H9v1H8v1h1v2h1v1H8v-1H7V9H4v1H3v1H1v-1h1V8h1V7H2V6H1V5H0V4h4V2h1z"/></svg><span>Star<span class="wide"> on GitHub</span></span></a>
+    </nav>
+  </header>
+
+  <div class="hero" id="hero">
+    <h1 id="headline">What does your codebase look like at night?</h1>
+    <p id="tagline">You’ve spent years building software. Now see the city you’ve built.</p>
+    <form id="search" class="online" novalidate>
+      <label class="hidden" for="target">GitHub repository or username</label>
+      <input id="target" name="target" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="300" placeholder="owner/repo or username" aria-describedby="problem">
+      <button class="primary" id="go">Generate city</button>
+    </form>
+    <p id="problem" class="problem" role="alert"></p>
+    <p class="tries online" id="tries"></p>
+  </div>
+
+  <div class="plate" id="plate" hidden>
+    <h2 id="name"></h2>
+    <p id="facts"></p>
+    <p id="character"></p>
+    <p id="partial" hidden><a href="#records">Partial history: see what is missing</a></p>
+  </div>
+  <div class="plate right" id="plate2" hidden><h2 id="name2"></h2><p id="facts2"></p><p id="character2"></p></div>
+
+  <div class="work" id="work" role="status" hidden><span id="step"></span><button id="cancel" class="quiet">Cancel</button></div>
+  <div id="tip" class="tip" hidden></div>
+
+  <div class="dock" id="dock">
+    <div class="tools" id="tools" role="group" aria-label="View">
+      <label class="pick"><span class="hidden">Theme</span><select id="theme"></select></label>
+      <label class="pick"><span class="hidden">Weather</span><select id="weather"><option value="auto">Theme weather</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option></select></label>
+      <label class="pick"><span class="hidden">Time of day</span><select id="hour"><option value="0">Night</option><option value="6.3">Dawn</option><option value="12">Day</option><option value="18.8">Dusk</option><option value="cycle">Day and night cycle</option></select></label>
+      <span class="modes" id="modes" role="group" aria-label="Buildings stand for" hidden><button data-by="folders">Folders</button><button data-by="contributors">Contributors</button></span>
+      <span class="spring"></span>
+      <button id="labels" aria-pressed="false">Labels</button>
+      <button id="zoomOut" aria-label="Zoom out" class="square">−</button><button id="zoomIn" aria-label="Zoom in" class="square">+</button>
+      <button id="full" class="wide" aria-pressed="false">Focus</button>
+      <button id="share" class="primary">Share</button>
+    </div>
+    <div class="timeline" id="timeline">
+      <button id="play" class="square" aria-label="Play history"></button>
+      <div class="track"><div id="bars" aria-hidden="true"></div><input type="range" id="range" aria-label="History date"></div>
+      <output id="date" for="range"></output>
+      <button id="speed" aria-label="Playback speed">1×</button>
+    </div>
+    <p id="frozen" class="frozen" hidden></p>
+  </div>
+</section>
+
+<main id="main">
+  <section id="records" class="stop">
+    <h2>City records</h2>
+    <p class="lead" id="recordsLead"></p>
+    <div id="notes" class="notes" hidden><h3>What this city leaves out</h3><ul id="noteList"></ul><button id="fresh" hidden>Fetch the latest from GitHub</button></div>
+    <dl class="figures" id="figures"></dl>
+    <div class="columns">
+      <div><h3 id="areasTitle">Buildings</h3>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="areasTitle"><table><thead><tr><th scope="col" aria-sort="none"><button data-sort="name" id="group">Folder</button></th><th scope="col" aria-sort="descending"><button data-sort="count" id="countHead">Commits</button></th><th scope="col" aria-sort="none"><button data-sort="recent">30 days</button></th><th scope="col" aria-sort="none"><button data-sort="last">Last lit</button></th></tr></thead><tbody id="list"></tbody></table></div>
+        <p class="small" id="omitted"></p>
+      </div>
+      <div><h3>Working hours</h3><div id="clock"></div><h3 id="langTitle">Languages</h3><div id="langs"></div></div>
+    </div>
+    <h3>Landmarks</h3>
+    <p class="small">Earned from real milestones. Each one stands somewhere in the skyline.</p>
+    <ul class="landmarks" id="landmarks"></ul>
+  </section>
+
+  <section id="readme" class="stop online">
+    <h2>Put it in your README</h2>
+    <p class="lead">An animated SVG that redraws itself every night. It lives in your repository, so there is no server to go down.</p>
+    <div class="embed">
+      <form id="embedForm" novalidate>
+        <label>Username or repository<input id="embedTarget" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="140"></label>
+        <label>Theme<select id="embedTheme"></select></label>
+        <label>Size<select id="embedSize"><option value="600x224">Standard, 600 × 224</option><option value="800x240">Wide, 800 × 240</option><option value="480x260">Compact, 480 × 260</option></select></label>
+        <label class="check"><input type="checkbox" id="embedClear"> Transparent background</label>
+        <label class="check"><input type="checkbox" id="embedLabels"> Name the buildings</label>
+      </form>
+      <figure><div id="preview" class="preview"></div><figcaption id="previewNote" class="small"></figcaption></figure>
+    </div>
+    <ol class="steps">
+      <li><h3>Add the workflow</h3><p>Opens a new file on GitHub with everything filled in. Review it and press Commit.</p>
+        <p class="row"><a class="button primary" id="install" rel="noopener" target="_blank" href="https://github.com/rajithdev/git-after-dark#readme">Create the file on GitHub</a><button data-copy="yaml">Copy workflow</button></p>
+        <details><summary>Show the file</summary><pre id="yaml" tabindex="0"></pre></details></li>
+      <li><h3>Paste this into README.md</h3><pre id="md" tabindex="0"></pre><p class="row"><button data-copy="md" class="primary">Copy Markdown</button></p></li>
+    </ol>
+    <p class="small">Want a one-off picture instead? <button class="link" id="embedDownload">Download the SVG</button> and commit it next to your README.</p>
+  </section>
+
+  <section id="compare" class="stop online">
+    <h2>Compare two cities</h2>
+    <p class="lead">Same scale, same night, side by side.</p>
+    <form id="versus" novalidate>
+      <label>First<input id="left" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="vuejs/core"></label>
+      <span aria-hidden="true">vs</span>
+      <label>Second<input id="right" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="sveltejs/svelte"></label>
+      <button class="primary">Compare</button>
+    </form>
+    <p id="versusProblem" class="problem" role="alert"></p>
+    <div id="verdict"></div>
+  </section>
+
+  <section id="explore" class="stop online">
+    <h2>Explore</h2>
+    <p class="lead">Snapshots with complete history, ready to walk around.</p>
+    <ul class="gallery" id="gallery"></ul>
+  </section>
+
+  <section id="how" class="stop">
+    <h2>How to read a skyline</h2>
+    <dl class="reading">
+      <div><dt>Height</dt><dd>Commits. The tallest building sets the scale and the rest follow a gentle curve, so small places stay visible.</dd></div>
+      <div><dt>Lights</dt><dd>Activity in the last 30 days. A dark tower is finished, forgotten, or having a rest.</dd></div>
+      <div><dt>Colour</dt><dd>The main language, using GitHub’s own colours mixed for night. Contributors get a colour from their name.</dd></div>
+      <div><dt>Landmarks</dt><dd>Real milestones only: a clock tower at 100 commits, an airport at 5,000, a space station at 10,000.</dd></div>
+      <div><dt>Scenery</dt><dd>The distant city, traffic, weather and moon are decoration. They carry no data.</dd></div>
+      <div><dt>Same data, same city</dt><dd>Nothing is random. Two people looking at one repository see the same streets.</dd></div>
+    </dl>
+    <h3>Private code</h3>
+    <p>Run it on your own machine. Nothing is uploaded, and the result is one file that works offline.</p>
+    <pre id="cli" tabindex="0">npx github:rajithdev/git-after-dark path/to/repo</pre>
+    <p class="row"><button data-copy="cli">Copy command</button><button id="load">Open a history file</button></p>
+  </section>
+</main>
+<footer><p>Git After Dark is free and MIT licensed. <span class="online"><a href="https://github.com/rajithdev/git-after-dark">Source</a> <a href="https://github.com/rajithdev/git-after-dark/issues">Report a problem</a></span></p><p class="small" id="privacy">No accounts, cookies or analytics. Your browser talks to GitHub directly.</p></footer>
+
+<dialog id="shareBox" aria-labelledby="shareTitle"><button class="close" aria-label="Close">×</button>
+  <h2 id="shareTitle">Share this city</h2>
+  <div class="row online" id="linkRow"><input id="link" readonly aria-label="Link to this city"><button data-copy="link" class="primary">Copy link</button></div>
+  <h3>Picture</h3>
+  <div class="cardPreview"><canvas id="card" role="img" aria-label="Preview of the social card"></canvas></div>
+  <div class="row"><label class="pick"><span class="hidden">Card size</span><select id="cardSize"></select></label><button id="saveCard">Download PNG</button><button id="copyCard">Copy image</button></div>
+  <h3>Film</h3>
+  <p class="small" id="filmNote"></p>
+  <div class="row"><button id="saveGif">GIF</button><button id="saveVideo">Video</button></div>
+  <h3>Files</h3>
+  <div class="row"><button id="saveSvg">Animated SVG</button><button id="savePng">Skyline PNG</button><button id="saveClear">Transparent PNG</button></div>
+  <p id="saving" role="status"></p>
+</dialog>
+
+<dialog id="importer" aria-labelledby="importTitle"><button class="close" aria-label="Close">×</button>
+  <h2 id="importTitle">Open a history file</h2>
+  <p>Run this inside a repository. It writes a file with paths, author names, times and line counts to your home folder.</p>
+  <pre id="command" tabindex="0"></pre><p class="row"><button data-copy="command">Copy command</button></p>
+  <div class="fields"><label>Name<input id="repo" maxlength="80" placeholder="my-project"></label>
+  <label>Buildings<select id="depth"><option value="auto">Folders, automatic</option><option value="1">Top folders</option><option value="2">Two levels</option><option value="3">Three levels</option><option value="files">Files</option><option value="people">Contributors</option></select></label></div>
+  <label class="drop" id="choose">Choose the file, or drop it here<input type="file" id="file"></label>
+  <p id="importError" class="problem" role="alert"></p>
+  <p class="small">Read on this device only. Nothing is uploaded.</p>
+</dialog>
+
+<dialog id="limit" aria-labelledby="limitTitle"><button class="close" aria-label="Close">×</button>
+  <h2 id="limitTitle">GitHub needs a breather</h2>
+  <p id="limitText"></p>
+  <p>You can wait, look around the <a href="#explore">ready-made cities</a>, or use your own GitHub token for 5,000 requests an hour.</p>
+  <form id="tokenForm" novalidate><label>Personal access token<input type="password" id="token" autocomplete="off" spellcheck="false" maxlength="255"></label><button class="primary">Use token</button></form>
+  <p class="small">A <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> with public read access is enough. It stays in this tab’s memory, is sent only to api.github.com, and is gone when you reload.</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script id="data" type="application/json"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+name: Git After Dark
+description: Draw a repository or profile as an animated pixel-art city and keep it fresh in your README.
+author: Rajith Raja
+branding: { icon: moon, color: purple }
+inputs:
+  target:
+    description: A username, or owner/repo. Default is the repository running the workflow.
+    default: ${{ github.repository }}
+  theme:
+    description: midnight-tokyo, twilight, cyberpunk, aurora, sunset, winter, monochrome, retro or ember.
+    default: twilight
+  output:
+    description: File to write, inside the repository. Ends in .svg, .gif or .png.
+    default: git-after-dark.svg
+  width:
+    description: Width in art pixels, 240 to 1600.
+    default: "600"
+  height:
+    description: Height in art pixels, 120 to 900.
+    default: "224"
+  by:
+    description: For repositories, folders or contributors.
+    default: folders
+  buildings:
+    description: At most this many buildings, 3 to 24.
+    default: "10"
+  hour:
+    description: Time of day from 0 to 23. 0 is night.
+    default: "0"
+  weather:
+    description: auto, clear, rain or snow.
+    default: auto
+  transparent:
+    description: Leave out sky and water.
+    default: "false"
+  labels:
+    description: Show the name of each building.
+    default: "false"
+  caption:
+    description: Show the name and number of commits.
+    default: "true"
+  commit:
+    description: Commit and push the file when it changed.
+    default: "true"
+  token:
+    description: Token for reading public data. The default is enough.
+    default: ${{ github.token }}
+outputs:
+  file:
+    description: Path of the file that was written.
+  changed:
+    description: true when the picture is different from the committed one.
+runs:
+  using: node24
+  main: action/index.mjs

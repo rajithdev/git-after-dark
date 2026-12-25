@@ -1,71 +1,123 @@
 #!/usr/bin/env node
-import {execFileSync} from 'node:child_process';
-import {writeFileSync} from 'node:fs';
-import {basename,resolve,extname} from 'node:path';
-import {build} from '../src/build.mjs';
-import {command,demo,parseLog,snapshot,dateOf} from '../src/history.js';
-import {scene,themes} from '../src/skyline.js';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { extname, resolve } from 'node:path';
+import { draw, kinds } from '../src/draw.mjs';
+import { dateOf, demo, lastDay, snapshot } from '../src/history.js';
+import { achievements, personality, stats } from '../src/insights.js';
+import { cloneRepository, readRepository } from '../src/local.js';
+import { parseTarget, targetName } from '../src/input.js';
+import { GitHub } from '../src/github.js';
+import { cardSizes } from '../src/card.js';
+import { themeId, themeList, themes } from '../src/themes.js';
 
-const help = `Git After Dark • Turn local Git history into a pixel skyline
+const help = `Git After Dark • See the city your code built
 
-  git-after-dark [path] [options]
+  git-after-dark [source] [options]
 
-  -o, --out PATH   Write .html (interactive) or .svg (README)
-                   Default: git-after-dark.html in the current folder
-  --depth 1|2|3    Set directory depth (automatic by default)
-  --files          Use individual files instead of directories
-  --name NAME      Override the repository title
-  --theme NAME     Twilight (default), Aurora or Ember
-  --labels         Show folder labels
-  --demo           Use fictional sample history
-  --force          Replace an existing output
-  -h, --help       Show help`;
+Source
+  path/to/repo        A repository on this machine (default: this folder)
+  owner/repo          A public GitHub repository, read in full with git
+  @username           A GitHub profile
+  --demo              A fictional sample
 
-function main(args) {
-  let path, name, sample=false, depth='auto', force=false, labels=false;
-  let out='git-after-dark.html',theme='Twilight';
-  function value(flag) {
-    if(!args.length) throw Error('Missing value for '+flag);
-    return args.shift();
-  }
-  while(args.length) {
-    const flag=args.shift();
-    switch(flag) {
-      case '--help':case '-h': console.log(help); return;
-      case '-o':case '--out':out=value(flag);break;
-      case '--name':name=value(flag);break;
-      case '--theme':theme=value(flag);break;
-      case '--demo':sample=true;break;
-      case '--labels':labels=true;break;
-      case '--force':force=true;break;
-      case '--files':depth='files';break;
-      case '--depth':depth=Number(value(flag));break;
-      default:
-        if(flag.startsWith('-')||path) throw Error('Unexpected argument '+flag+' (see --help)');
-        path=flag;
+Output, chosen by file extension
+  -o, --out FILE      .html  interactive viewer, works offline (default: git-after-dark.html)
+                      .svg   animated, for a README
+                      .gif   the city growing over time
+                      .png   still picture
+  --force             Replace an existing file
+  --stats             Print numbers, landmarks and character instead of drawing
+
+Buildings
+  --by KIND           folders (default) or contributors
+  --depth 1|2|3       Folder depth (automatic by default)
+  --files             One building per file
+  --buildings N       At most this many, 3 to 24
+
+Look
+  --theme NAME        ${themeList.map(t => t.id).join(', ').replace(/(.{50}[^,]*,) /, '$1\n                      ')}
+  --hour 0-23         Time of day (default: 0, night)
+  --weather KIND      auto, clear, rain or snow
+  --size WxH          Art pixels, 240x120 to 1600x900 (default: 600x224)
+  --scale N           PNG and GIF pixels per art pixel, 1 to 8
+  --labels            Show names
+  --transparent       No sky or water (SVG and PNG)
+  --card KIND         PNG for sharing: ${Object.keys(cardSizes).join(', ')}
+  --name NAME         Override the title
+  --no-caption        Leave the title off pictures
+
+  -h, --help          -v, --version
+
+Reading a profile needs GitHub's API. Set GITHUB_TOKEN for complete, faster results.`;
+
+async function main(args) {
+  const o = { out: '', theme: 'twilight', depth: 'auto', by: 'folders', width: 600, height: 224, hour: 0, weather: 'auto', caption: true };
+  let source, picked = 0;
+  const value = flag => { if (!args.length) throw Error('Missing value for ' + flag); return args.shift(); };
+  const whole = (flag, low, high) => { const text = value(flag), n = Number(text); if (!Number.isInteger(n) || n < low || n > high) throw Error(`${flag} must be a whole number from ${low} to ${high}`); return n; };
+  const among = (flag, list) => { const v = value(flag); if (!list.includes(v)) throw Error(`${flag} must be one of: ${list.join(', ')}`); return v; };
+  while (args.length) {
+    const flag = args.shift();
+    switch (flag) {
+      case '-h': case '--help': console.log(help); return;
+      case '-v': case '--version': console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version); return;
+      case '-o': case '--out': o.out = value(flag); break;
+      case '--name': o.name = value(flag); break;
+      case '--theme': { const name = value(flag), id = themeId(name); if (!id) throw Error(`Unknown theme "${name}". Try: ${Object.keys(themes).join(', ')}`); o.theme = id; break; }
+      case '--demo': o.demo = true; break;
+      case '--stats': o.stats = true; break;
+      case '--labels': o.labels = true; break;
+      case '--force': o.force = true; break;
+      case '--transparent': o.transparent = true; break;
+      case '--no-caption': o.caption = false; break;
+      case '--files': o.depth = 'files'; break;
+      case '--depth': o.depth = whole(flag, 1, 3); break;
+      case '--by': o.by = among(flag, ['folders', 'contributors']); break;
+      case '--buildings': picked = whole(flag, 3, 24); break;
+      case '--hour': o.hour = whole(flag, 0, 23); break;
+      case '--scale': o.scale = whole(flag, 1, 8); break;
+      case '--weather': o.weather = among(flag, ['auto', 'clear', 'rain', 'snow']); break;
+      case '--card': o.card = among(flag, Object.keys(cardSizes)); break;
+      case '--size': { const m = /^(\d+)x(\d+)$/i.exec(value(flag)), [w, h] = m ? [Number(m[1]), Number(m[2])] : []; if (!m || w < 240 || w > 1600 || h < 120 || h > 900) throw Error('--size needs WIDTHxHEIGHT between 240x120 and 1600x900'); o.width = w; o.height = h; break; }
+      default: if (flag.startsWith('-') || source) throw Error(`Unexpected argument ${flag} (see --help)`); source = flag;
     }
   }
-  if(![1,2,3,'files','auto'].includes(depth)) throw Error('Depth must be 1, 2 or 3');
-  if(!Object.hasOwn(themes,theme)) throw Error('Unknown theme (see --help)');
-  if(!['.svg','.html'].includes(extname(out))) throw Error('Use an .html or .svg output filename');
-  const git=(...args)=>execFileSync('git',args,{cwd:resolve(path||'.'),encoding:'utf8',maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']});
+  o.out ||= o.card ? 'git-after-dark.png' : 'git-after-dark.html';
+  const kind = extname(o.out).toLowerCase();
+  if (!kinds.includes(kind)) throw Error('Use an .html, .svg, .gif or .png output filename');
+  if (o.card && kind !== '.png') throw Error('--card makes a .png file');
+  if (!o.stats && !o.force && existsSync(o.out)) throw Object.assign(Error(), { code: 'EEXIST' });
+  const limit = picked || (kind === '.html' ? 24 : 10);
+
   let data;
-  if(sample) data=demo();
+  const target = source && !existsSync(source) ? parseTarget(source) : null;
+  if (o.demo) data = demo();
+  else if (!target) data = readRepository(source, { ...o, limit });
+  else if (target.error || target.type === 'user' && !/^@|github\.com/i.test(source)) throw Error(`There is no folder called "${source}" here. For GitHub, use owner/repo or @username.`);
   else {
-    const root=git('rev-parse','--show-toplevel').trimEnd();
-    data=parseLog(git(...command.split(' ').slice(1)),name||basename(root),depth);
+    const say = process.stderr.isTTY ? text => process.stderr.write(`\r\x1b[K${text}`) : () => {};
+    say('Reading ' + targetName(target));
+    const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+    data = target.type === 'repo' ? cloneRepository(target.owner, target.repo, { ...o, by: [o.by], limit })[0] : await new GitHub({ token, onStep: say }).user(target.login);
+    say('');
   }
-  if(name && sample) data.name=name.slice(0,80);
-  const end=data.rows.at(-1)[0], {areas,commits}=snapshot(data,end);
-  const max=Math.max(...areas.map(a=>a.count));
-  const result=extname(out)==='.html'?build({...data,theme,labels}):
-    scene(areas,max,theme,labels,data.name.slice(0,52)+'  ·  '+commits+' commits  ·  '+dateOf(end)).svg;
-  writeFileSync(out,result,{flag:force?'w':'wx'});
-  console.log(`Wrote ${resolve(out)} • ${commits} commits • ${areas.length} buildings`);
+  if (o.name) data.name = o.name.replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 80);
+
+  const facts = stats(data), who = personality(data, facts), end = lastDay(data), count = facts.commits ?? facts.sampled;
+  if (o.stats) {
+    const lines = [data.name, `${who.name}: ${who.because}`, `Commits         ${count.toLocaleString('en-US')}${facts.sampled ? ' (sampled)' : ''}`];
+    if (facts.streak) lines.push(`Longest streak  ${facts.streak.length} ${facts.streak.length === 1 ? 'day' : 'days'} from ${dateOf(facts.streak.from)}`);
+    if (facts.peak) lines.push(`Most active     ${facts.peak.dayName}s, around ${facts.peak.hour}:00`);
+    if (facts.busiest) lines.push(`Busiest         ${facts.busiest.name} (${facts.busiest.count.toLocaleString('en-US')})`);
+    lines.push(`Landmarks       ${achievements(data, facts).filter(a => a.earned).map(a => a.name).join(', ') || 'none yet'}`, ...(data.notes || []).map(n => 'Note            ' + n));
+    console.log(lines.join('\n')); return;
+  }
+  const result = draw(data, kind, { ...o, limit });
+  writeFileSync(o.out, result, { flag: o.force ? 'w' : 'wx' });
+  const shown = Math.min(limit, snapshot(data, end).areas.filter(a => a.count).length);
+  console.log(`Wrote ${resolve(o.out)} • ${count.toLocaleString('en-US')} ${facts.sampled ? 'sampled commits' : count === 1 ? 'commit' : 'commits'} • up to ${shown} buildings • ${who.name}`);
 }
-try {main(process.argv.slice(2))}
-catch(e) {
-  console.error('Git After Dark:', e.code==='EEXIST'?'Output exists. Choose another filename or use --force.':
-    e.code==='ENOBUFS'?'History exceeds 64 MiB. Try a shorter history with the browser importer.':e.message);
-  process.exitCode=1;
-}
+main(process.argv.slice(2)).catch(e => {
+  console.error('Git After Dark:', e.code === 'EEXIST' ? 'Output exists. Choose another filename or use --force.' : e.code === 'ENOBUFS' ? 'History exceeds 64 MiB. Try a shorter history with the browser importer.' : e.message);
+  process.exitCode = 1;
+});

@@ -28,7 +28,7 @@ export class GitHub {
     let response;
     const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
     if (this.token) headers.Authorization = 'Bearer ' + this.token;
-    const timer = AbortSignal.timeout?.(25000), signal = this.signal && timer && AbortSignal.any ? AbortSignal.any([this.signal, timer]) : this.signal || timer;
+    const timer = AbortSignal.timeout?.(body ? 45000 : 25000), signal = this.signal && timer && AbortSignal.any ? AbortSignal.any([this.signal, timer]) : this.signal || timer;
     try { response = await this.get(API + path, { headers, signal, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); }
     catch (e) {
       if (this.signal?.aborted) throw new GitHubError('cancelled', 'Cancelled');
@@ -38,7 +38,10 @@ export class GitHub {
     if (h('x-ratelimit-remaining') !== null) this.rate[bucket] = { limit: Number(h('x-ratelimit-limit')), remaining: Number(h('x-ratelimit-remaining')), reset: Number(h('x-ratelimit-reset')) * 1000 };
     const { status } = response;
     if (status === 202 || status === 204 || allow.includes(status)) return { status, data: null, link: '' };
-    if (response.ok) return { status, data: await response.json(), link: h('link') || '' };
+    if (response.ok) {
+      try { return { status, data: await response.json(), link: h('link') || '' }; }
+      catch { throw this.signal?.aborted ? new GitHubError('cancelled', 'Cancelled') : new GitHubError('network', 'GitHub’s answer was cut off. Try again in a moment.'); }
+    }
     let message = '';
     try { message = String((await response.json()).message || '').slice(0, 200); } catch { /* not JSON */ }
     if (status === 401) throw new GitHubError('token', 'GitHub rejected that access token. It may have expired.');
@@ -267,6 +270,13 @@ export class GitHub {
     const stars = new Map(), parts = [];
     for (let i = 0; i < windows.length; i += 4) parts.push(windows.slice(i, i + 4));
     const read = async part => {
+      try { await readWindows(part); }
+      catch (e) { // busy accounts can be too much for one query, so ask again in halves
+        if (part.length < 2 || !['network', 'server', 'request'].includes(e.kind)) throw e;
+        const half = part.length >> 1; await read(part.slice(0, half)); await read(part.slice(half));
+      }
+    };
+    const readWindows = async part => {
       this.onStep('Reading ' + part[0][0].slice(0, 4));
       const user = await query(`query($login:String!){user(login:$login){${part.map(([from, to], n) => `w${n}:contributionsCollection(from:"${from}",to:"${to}"){commitContributionsByRepository(maxRepositories:100){repository{nameWithOwner isPrivate stargazerCount primaryLanguage{name}} contributions(first:100){nodes{occurredAt commitCount}}}}`).join(' ')}}}`, { login: base.name });
       for (const w of Object.values(user)) {

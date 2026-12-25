@@ -1,0 +1,95 @@
+{
+ "built": "2026-12-25",
+ "cities": [
+  {
+   "name": "react/react",
+   "names": [
+    "react/react",
+    "facebook/react"
+   ],
+   "theme": "midnight-tokyo",
+   "note": "Thirteen years of user interfaces",
+   "featured": true,
+   "files": {
+    "folders": "react-react.folders.json",
+    "contributors": "react-react.contributors.json"
+   }
+  },
+  {
+   "name": "sindresorhus",
+   "names": [
+    "sindresorhus"
+   ],
+   "theme": "aurora",
+   "note": "A thousand small packages",
+   "featured": true,
+   "files": {
+    "repos": "sindresorhus.repos.json"
+   }
+  },
+  {
+   "name": "vuejs/core",
+   "names": [
+    "vuejs/core"
+   ],
+   "theme": "winter",
+   "note": "Vue 3, from scratch",
+   "featured": true,
+   "files": {
+    "folders": "vuejs-core.folders.json",
+    "contributors": "vuejs-core.contributors.json"
+   }
+  },
+  {
+   "name": "torvalds",
+   "names": [
+    "torvalds"
+   ],
+   "theme": "monochrome",
+   "note": "One very tall building",
+   "featured": true,
+   "files": {
+    "repos": "torvalds.repos.json"
+   }
+  },
+  {
+   "name": "sveltejs/svelte",
+   "names": [
+    "sveltejs/svelte"
+   ],
+   "theme": "sunset",
+   "note": "The compiler that disappears",
+   "featured": false,
+   "files": {
+    "folders": "sveltejs-svelte.folders.json",
+    "contributors": "sveltejs-svelte.contributors.json"
+   }
+  },
+  {
+   "name": "astral-sh/ruff",
+   "names": [
+    "astral-sh/ruff"
+   ],
+   "theme": "cyberpunk",
+   "note": "Fast linter, fast skyline",
+   "featured": false,
+   "files": {
+    "folders": "astral-sh-ruff.folders.json",
+    "contributors": "astral-sh-ruff.contributors.json"
+   }
+  },
+  {
+   "name": "godotengine/godot",
+   "names": [
+    "godotengine/godot"
+   ],
+   "theme": "retro",
+   "note": "A game engine in sixteen colours",
+   "featured": false,
+   "files": {
+    "folders": "godotengine-godot.folders.json",
+    "contributors": "godotengine-godot.contributors.json"
+   }
+  }
+ ]
+}

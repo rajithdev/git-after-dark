@@ -151,7 +151,7 @@ export class City {
   /** Aircraft and orbiters. They pass behind the skyline. */
   drawAir(s, { x: cx = 0, y: cy = 0, t = 0 } = {}) {
     const { W, water, pal } = this, has = id => this.unlocked(id);
-    if (has('space')) drawSpaceStation(s, Math.round(mod(W * .3 + t * 2.4, W + 80) - 40 - cx * .1), Math.round(water * .1 + Math.sin(t * .2) * 3) - cy, t, pal);
+    if (has('space')) drawSpaceStation(s, Math.round(mod(W * .3 + t * 2.4, W + 80) - 40 - cx * .1), Math.round(water * .17 + Math.sin(t * .2) * 3) - cy, t, pal);
     for (let i = 0, n = has('airport') ? 2 : 1; i < n; i++) {
       const dir = i ? -1 : 1, d = mod(W * (.42 + i * .3) + t * (15 + i * 5), W + 260) - 60;
       drawPlane(s, Math.round((dir > 0 ? d : W - d) - cx * .3), Math.round(water * (.27 + i * .08) - d * .02) - cy, t, pal, dir);
@@ -265,7 +265,7 @@ export class City {
     v.x = Math.round(v.x); v.y = Math.round(v.y);
     this.drawBack(s, v); this.drawAir(s, v);
     if (this.unlocked('fireworks') || v.fireworks) drawFireworks(s, this.W, this.ground, v.t, this.pal, Math.round(v.x * .2));
-    this.drawTowers(s, v); v.beforeFront?.(s, v); this.drawFront(s, v); this.drawWater(s, v); this.drawWeather(s, v);
+    v.behind?.(s, v); this.drawTowers(s, v); v.beforeFront?.(s, v); this.drawFront(s, v); this.drawWater(s, v); this.drawWeather(s, v);
     if (v.labels) this.drawLabels(s, v);
     if (v.caption) drawText(s, fitText(v.caption, s.w - 16), 8, s.h - 13, rgb('#ffffff'), { shadow: rgb('#0a1028') });
     return s;
