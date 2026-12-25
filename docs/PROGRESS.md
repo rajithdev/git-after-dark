@@ -37,10 +37,10 @@ data model, zero dependencies, single-file offline export, careful privacy defau
 - [x] 6 Website
 - [x] 7 Security, accessibility, performance
 - [x] 8 Unit, live API and browser tests
-- [ ] 9 Public repository and release
-- [ ] 10 Deployment, checked in production
-- [ ] 11 Launch posts
-- [ ] 12 Handover
+- [x] 9 Public repository, 1.0.0 release, starter issues
+- [x] 10 Deployment on GitHub Pages, checked in production
+- [ ] 11 Launch posts: LinkedIn is out. X, Reddit and Hacker News are for the maintainer to post
+- [x] 12 Handover
 
 ## Notes for maintainers
 
