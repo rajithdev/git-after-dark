@@ -99,7 +99,9 @@ td button{display:flex;align-items:center;gap:10px;max-width:min(44vw,320px);tex
 td i{width:12px;height:18px;flex:none;box-shadow:inset 3px 0 0 #fff3}
 tr.active td{background:#171b4b}
 .hours{display:flex;align-items:flex-end;gap:2px;height:84px}.hours span{flex:1;background:var(--violet);min-height:2px}.hours span.late{background:var(--gold)}
+.days{display:flex;align-items:flex-end;gap:4px;height:42px;margin-top:12px}.days span{flex:1;background:var(--violet);min-height:2px}.days span.weekend{background:var(--gold)}
 .axis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:5px 0 8px}
+.day-axis{gap:4px}.day-axis span{flex:1;text-align:center}
 .stack{display:flex;height:16px;gap:2px}.stack span{min-width:3px}.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:14px;color:var(--soft)}.legend i{display:inline-block;width:10px;height:10px;margin-right:7px}
 .landmarks{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:26px 16px;margin-top:18px}
 .landmarks canvas{display:block;height:88px;width:auto;max-width:100%;object-fit:contain;object-position:left bottom;image-rendering:pixelated;border-bottom:2px solid var(--line)}
