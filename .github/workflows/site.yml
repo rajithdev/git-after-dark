@@ -1,0 +1,35 @@
+name: Site
+on:
+  push: { branches: [main] }
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Weekly runs refresh the Explore cities. If one cannot be read, its committed snapshot stays.
+      - name: Refresh snapshots
+        if: github.event_name != 'push'
+        run: node scripts/gallery.mjs
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - run: node --test test/site.test.js
+      - run: mkdir _site && cp -r web/. _site/ && cp -r src _site/src && rm _site/src/*.mjs _site/src/local.js _site/src/link.js && touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deployment.outputs.page_url }}" }
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -20,11 +20,33 @@ test('CLI reads a real repository, excludes private text and protects existing o
   git('add','.');git('commit','-qm','hello');
   run(process.execPath,bin,'--depth','1','-o','report.html');
   const html=readFileSync(join(cwd,'report.html'),'utf8');
-  assert.doesNotMatch(html,/PRIVATE CONTENT|SECRET MESSAGE|Sample User|test@example.com|index\.js/);
+  assert.doesNotMatch(html,/PRIVATE CONTENT|SECRET MESSAGE|Sample User|test@example.com|index\.js(?!on)/);
   const data=JSON.parse(html.match(/application\/json">(.+?)<\/script>/)[1]);
   assert.deepEqual(data.names,['/','src/']);
   assert.equal(data.rows.reduce((n,r)=>n+r[1],0),2);
   assert.throws(()=>run(process.execPath,bin,'-o','report.html'),/Output exists/);
   run(process.execPath,bin,'--files','--theme','Ember','--labels','-o','poster.svg');
-  assert.match(readFileSync(join(cwd,'poster.svg'),'utf8'),/src\/index.js/);
+  assert.match(readFileSync(join(cwd,'poster.svg'),'utf8'),/src\/index\.js/);
+  // The label has room for the end of the path only, and the title carries no author.
+  assert.doesNotMatch(readFileSync(join(cwd,'poster.svg'),'utf8'),/Sample User|<script/);
+  const stats=run(process.execPath,bin,'--stats');
+  assert.match(stats,/Commits +2/);
+  assert.match(run(process.execPath,bin,'--by','contributors','-o','people.png','--size','300x150','--scale','1')+'',/Wrote/);
+  assert.equal(readFileSync(join(cwd,'people.png')).subarray(1,4).toString(),'PNG');
+});
+test('CLI explains mistakes in one line and writes nothing',t=>{
+  const cwd=mkdtempSync(join(tmpdir(),'gad-'));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  const fail=(...args)=>{try{execFileSync(process.execPath,[bin,...args],{cwd,encoding:'utf8',stdio:'pipe'});}catch(e){return e.stderr;}throw Error('should have failed');};
+  assert.match(fail('--demo','--theme','beige'),/Unknown theme/);
+  assert.match(fail('--demo','-o','city.bmp'),/Use an \.html/);
+  assert.match(fail('--demo','--size','9x9'),/--size needs/);
+  assert.match(fail('--demo','--buildings','99'),/3 to 24/);
+  assert.match(fail('nothing-here'),/There is no folder/);
+  assert.match(fail('https://example.com/a/b'),/There is no folder|Only github/);
+  assert.match(fail('--demo','--card','x','--card','link','--force','-o','a.svg'),/--card makes/);
+  assert.match(fail('--what'),/Unexpected argument/);
+  assert.match(fail('.'),/not a git repository/);
+  execFileSync('git',['init','-q'],{cwd});
+  assert.match(fail('.'),/no commits yet/);
 });

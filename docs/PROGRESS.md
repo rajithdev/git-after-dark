@@ -29,15 +29,21 @@ data model, zero dependencies, single-file offline export, careful privacy defau
 
 ## Checklist
 
-- [x] Phase 1: audit, tests, API probes, roadmap
-- [ ] Phase 2: input, GitHub client, cache, rate limits, share URLs
-- [ ] Phase 3: pixel engine, themes, weather, day and night, camera
-- [ ] Phase 4: compare, evolution, GIF and video, landmarks, personality, cards, Easter eggs
-- [ ] Phase 5: README SVG, Action, one-click install
-- [ ] Phase 6: website
-- [ ] Phase 7: security, accessibility, performance
-- [ ] Phase 8: unit, integration, browser tests
-- [ ] Phase 9: public repository
-- [ ] Phase 10: deployment
-- [ ] Phase 11: launch posts
-- [ ] Phase 12: handover
+- [x] 1 Audit, research, roadmap
+- [x] 2 Input, GitHub client, cache, rate limits, share links
+- [x] 3 Pixel engine, nine themes, weather, day and night, camera
+- [x] 4 Compare, timeline, GIF and video, landmarks, characters, cards, Easter eggs
+- [x] 5 README picture, Action, one-click install
+- [x] 6 Website
+- [x] 7 Security, accessibility, performance
+- [x] 8 Unit, live API and browser tests
+- [ ] 9 Public repository and release
+- [ ] 10 Deployment, checked in production
+- [ ] 11 Launch posts
+- [ ] 12 Handover
+
+## Notes for maintainers
+
+- Firefox tests on some Macs need a temporary home: `CFFIXED_USER_HOME=$(mktemp -d) npx playwright test --project=firefox`, with `Library/Application Support` created inside it.
+- `v1` is a moving tag. After a release, move it: `git tag -f v1 && git push -f origin v1`.
+- `examples/skyline.svg` must match the renderer. CI compares them. Run `npm run examples` after visual changes.

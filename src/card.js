@@ -28,7 +28,7 @@ export function drawCard(data, { size = 'link', theme = 'twilight', hour = 0, we
   const s = stats(data), who = personality(data, s), white = rgb('#ffffff'), ink = rgb('#080a20');
   const city = new City(data, { theme, width: w, height: h, hour, weather, limit: portrait ? 5 : 9, milestones: milestoneIds(data).filter(id => id !== 'station' || !portrait), wide: false, tall: size === 'story' ? .4 : portrait || w === h ? .48 : .54 });
   const surface = new Surface(w, h), { p } = city.pal;
-  city.draw(surface, { x: Math.max(0, Math.round((city.W - w) / 2)), t });
+  city.draw(surface, { x: Math.max(0, Math.round((city.W - w) / 2)), t, orbit: .96 });
   // Quiet the sky behind the words so they stay readable in every theme.
   const pad = portrait ? 14 : 16, top = size === 'story' ? 58 : 14, night = city.pal.lamp;
   const big = textWidth(data.name, 'body', 3) <= w - pad * 2 ? 3 : textWidth(data.name, 'body', 2) <= w - pad * 2 ? 2 : 1;

@@ -1,17 +1,46 @@
-name: Test
-on: [push, pull_request]
+name: Tests
+on:
+  push: { branches: [main] }
+  pull_request:
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [18, 22, 24]
+        include:
+          - { os: windows-latest, node: 22 }
+          - { os: macos-latest, node: 22 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm test
+      - run: node bin/after-dark.mjs --demo -o demo.html
+      - name: The committed example matches the renderer
+        run: node bin/after-dark.mjs --demo -o demo.svg && git diff --no-index --exit-code --stat examples/skyline.svg demo.svg
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit, android, iphone]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node --test
-      - run: node bin/after-dark.mjs --demo -o demo.html
-      - run: node bin/after-dark.mjs --demo -o demo.svg && cmp demo.svg examples/skyline.svg
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.project == 'android' && 'chromium' || matrix.project == 'iphone' && 'webkit' || matrix.project }}
+      - run: npx playwright test --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: "traces-${{ matrix.project }}", path: test-results, retention-days: 7 }

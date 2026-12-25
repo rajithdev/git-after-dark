@@ -47,11 +47,12 @@ const definitions = [
 export const themes = Object.fromEntries(definitions.map(t => [t.id, t]));
 export const themeList = definitions;
 
+const aliases = new Map([['tokyo', 'midnight-tokyo'], ['8-bit', 'retro'], ['8bit', 'retro'], ['retro-8bit', 'retro'], ['retro-8-bit', 'retro'], ['mono', 'monochrome']]);
 /** Accepts 'Midnight Tokyo', 'midnight-tokyo' or 'MIDNIGHT_TOKYO'. Returns an id or null. */
 export function themeId(name) {
   const id = String(name).trim().toLowerCase().replace(/[\s_]+/g, '-');
   if (Object.hasOwn(themes, id)) return id;
-  return { tokyo: 'midnight-tokyo', '8-bit': 'retro', '8bit': 'retro', 'retro-8bit': 'retro', mono: 'monochrome' }[id] || null;
+  return aliases.get(id) || null;
 }
 
 // The ten hand-mixed paints from the first release, used when a language is unknown.

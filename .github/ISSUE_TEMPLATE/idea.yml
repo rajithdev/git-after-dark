@@ -1,0 +1,11 @@
+name: An idea
+description: A theme, landmark, building or feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What would you like to see in the city? }
+    validations: { required: true }
+  - type: textarea
+    id: data
+    attributes: { label: If it shows data, where does the data come from?, description: Everything that looks like data has to be real. Scenery is fine too. }

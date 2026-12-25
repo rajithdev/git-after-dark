@@ -149,9 +149,9 @@ export class City {
   }
 
   /** Aircraft and orbiters. They pass behind the skyline. */
-  drawAir(s, { x: cx = 0, y: cy = 0, t = 0 } = {}) {
+  drawAir(s, { x: cx = 0, y: cy = 0, t = 0, orbit = .3 } = {}) {
     const { W, water, pal } = this, has = id => this.unlocked(id);
-    if (has('space')) drawSpaceStation(s, Math.round(mod(W * .3 + t * 2.4, W + 80) - 40 - cx * .1), Math.round(water * .17 + Math.sin(t * .2) * 3) - cy, t, pal);
+    if (has('space')) drawSpaceStation(s, Math.round(mod(W * orbit + t * 2.4, W + 80) - 40 - cx * .1), Math.round(water * .17 + Math.sin(t * .2) * 3) - cy, t, pal);
     for (let i = 0, n = has('airport') ? 2 : 1; i < n; i++) {
       const dir = i ? -1 : 1, d = mod(W * (.42 + i * .3) + t * (15 + i * 5), W + 260) - 60;
       drawPlane(s, Math.round((dir > 0 ? d : W - d) - cx * .3), Math.round(water * (.27 + i * .08) - d * .02) - cy, t, pal, dir);

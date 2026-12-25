@@ -1,14 +1,51 @@
 {
   "name": "git-after-dark",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Turn local Git history into an interactive pixel-art skyline.",
+  "version": "1.0.0",
+  "description": "Turn your GitHub activity into a living, animated pixel-art city.",
   "type": "module",
-  "engines": { "node": ">=18" },
-  "bin": { "git-after-dark": "./bin/after-dark.mjs" },
+  "license": "MIT",
+  "author": "Rajith Raja (https://github.com/rajithdev)",
+  "homepage": "https://rajithdev.github.io/git-after-dark/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajithdev/git-after-dark.git"
+  },
+  "bugs": "https://github.com/rajithdev/git-after-dark/issues",
+  "keywords": [
+    "git",
+    "github",
+    "pixel-art",
+    "visualization",
+    "readme",
+    "github-action",
+    "svg",
+    "city",
+    "skyline"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "git-after-dark": "bin/after-dark.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "web/index.html",
+    "web/style.css",
+    "web/js",
+    "web/fonts"
+  ],
   "scripts": {
-    "test": "node --test",
+    "start": "node scripts/serve.mjs",
     "demo": "node bin/after-dark.mjs --demo",
-    "start": "node bin/after-dark.mjs"
+    "test": "node --test test/*.test.js",
+    "test:browser": "playwright test",
+    "test:live": "node --test test/live/*.test.js",
+    "examples": "node scripts/examples.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
   }
 }

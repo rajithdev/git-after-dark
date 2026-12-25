@@ -1,4 +1,7 @@
 node_modules/
+test-results/
+playwright-report/
+_site/
 *.log
-git-after-dark.html
+/git-after-dark.*
 .DS_Store

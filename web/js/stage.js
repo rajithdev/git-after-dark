@@ -59,12 +59,15 @@ export class Stage {
     if (instant || this.still) this.grow = 1; else await this.tween(0, 1, 1500, token);
     this.wake();
   }
+  /** One tween at a time. A newer one settles the older one, so nobody waits forever. */
   tween(from, to, ms, token) {
+    this.settle?.();
     return new Promise(done => {
-      const start = performance.now();
-      this.ease = now => { const k = clamp((now - start) / ms, 0, 1); this.grow = from + (to - from) * k; if (k >= 1 || this.token !== token) { this.ease = null; done(); } };
+      const start = performance.now(), finish = () => { clearTimeout(timer); this.ease = this.settle = null; done(); };
+      this.settle = finish;
+      this.ease = now => { const k = clamp((now - start) / ms, 0, 1); this.grow = from + (to - from) * k; if (k >= 1 || this.token !== token) finish(); };
+      const timer = setTimeout(() => { if (this.token === token) this.grow = to; finish(); }, ms + 400); // hidden tabs do not get frames
       this.wake();
-      setTimeout(() => { if (this.ease && this.token === token) { this.grow = to; this.ease = null; done(); } }, ms + 400); // hidden tabs do not get frames
     });
   }
   async construct() { const token = this.token = {}; if (!this.still) await this.tween(this.grow, 0, 420, token); if (this.token === token) { this.grow = 0; this.loading = true; this.wake(); } }

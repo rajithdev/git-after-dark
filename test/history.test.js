@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseLog, snapshot, demo, DAY} from '../src/history.js';
-import {scene} from '../src/skyline.js';
+import {renderSVG} from '../src/svg.js';
+import {City} from '../src/city.js';
 import {build} from '../src/build.mjs';
 
 const log = ['@'+DAY*31,'\n2\t3\tsrc/view/app.jsx','4\t2\tsrc/server.js','-\t-\timg/logo.png',
@@ -11,7 +12,7 @@ test('counts distinct commits per directory, preserves line stats and binary tou
   const data=parseLog(log,'example',1);
   const {commits,areas}=snapshot(data,31);
   assert.equal(commits,3);
-  assert.deepEqual(areas[0],{id:0,name:'src/',count:2,plus:7,minus:6,recent:2,last:31});
+  assert.deepEqual(areas[0],{id:0,name:'src/',count:2,plus:7,minus:6,recent:2,last:31,lang:'JavaScript'});
   assert.equal(areas.find(a=>a.name==='img/').plus,0);
   assert.equal(areas.find(a=>a.name==='/').recent,0);
   assert.equal(snapshot(data,2).areas[0].count,1);
@@ -39,15 +40,26 @@ test('HTML and SVG keep special names inert',()=>{
   const name='</script><script>alert(1)</script>&$&';
   const data=parseLog('@0\0'+'1\t0\t<a&b>\0',name,'files');
   assert.ok(!build(data).includes(name));
-  const svg=scene(snapshot(data,0).areas,1,'Twilight',true,name).svg;
+  const {svg}=renderSVG(data,{labels:true,caption:name});
   assert.ok(svg.includes('&lt;a&amp;b&gt;'));
   assert.ok(!svg.includes('<script>'));
 });
 test('sample is reproducible and height increases as commits accrue',()=>{
-  const data=demo(), areas=snapshot(data,20453).areas;
+  const data=demo();
   assert.deepEqual(data,demo());
-  const a=scene(areas,areas[0].count,'Twilight');
-  assert.equal(a.svg,scene(areas,areas[0].count,'Twilight').svg);
-  assert.ok(a.layout[0].h>a.layout[1].h);
-  assert.doesNotMatch(a.svg,/NaN|undefined/);
+  const city=new City(data,{width:900,height:260}),tall=id=>city.buildings.find(b=>b.id===id).h;
+  assert.ok(tall(0)>tall(1));
+  const end=tall(0);
+  city.setDay(data.rows[40][0]);
+  assert.ok(tall(0)<=end);
+});
+test('version 2 of the log keeps names, time zones and hours',()=>{
+  // 1970-01-02 01:00 in +0200 is 23:00 UTC the day before.
+  const raw=['@82800 82800 +0200 Ada','\n1\t1\ta.js','@172800 172800 -0500 Grace','\n1\t1\tb.py',''].join('\0');
+  const people=parseLog(raw,'x','auto',{by:'contributors'});
+  assert.deepEqual([...people.names].sort(),['Ada','Grace']);
+  assert.equal(people.people,2);
+  assert.equal(people.hours.reduce((a,b)=>a+b,0),2);
+  assert.equal(people.hours[5*24+1],1); // Friday, one in the morning
+  assert.equal(people.hours[5*24+19],1);
 });

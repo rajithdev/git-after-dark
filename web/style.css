@@ -123,7 +123,7 @@ pre{margin:0 0 12px;padding:14px 16px;background:#0b0f38;overflow:auto;font:14px
 footer{padding:80px var(--gap) 44px;text-align:center;color:var(--soft)}footer a{margin:0 6px}
 
 dialog{border:0;background:var(--panel);color:var(--text);padding:28px;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
-dialog::backdrop{background:#03051acc}dialog h2{font-size:30px;margin-right:44px;color:#fff}dialog h3{font-size:19px;margin:24px 0 10px}dialog p{margin:10px 0}
+dialog::backdrop{background:#03051acc}dialog h2{font-size:30px;margin:4px 44px 18px 0;color:#fff}dialog h3{font-size:19px;margin:24px 0 10px}dialog p{margin:10px 0}
 .close{position:absolute;top:18px;right:18px;width:44px;padding:0;font-size:24px}
 .row input{flex:1}.cardPreview{background:#050820;display:grid;place-items:center}.cardPreview canvas{max-width:100%;max-height:300px;width:auto;height:auto;display:block;margin-bottom:0}.cardPreview+.row{margin-top:12px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px;color:var(--soft)}.fields label,#tokenForm label{display:grid;gap:5px}.fields input,.fields select{color:var(--text)}

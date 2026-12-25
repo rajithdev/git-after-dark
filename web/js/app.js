@@ -215,7 +215,7 @@ function showDay(d, state, ended) {
 function playing(on) { $('play').classList.toggle('on', on); $('play').setAttribute('aria-label', on ? 'Pause history' : 'Play history'); if (!on) stage.stop(); }
 $('play').onclick = () => { if (stage.playing) return playing(false); stage.play(); playing(!!stage.playing); };
 $('range').oninput = e => { playing(false); stage.setDay(Number(e.target.value)); };
-$('speed').onclick = () => { stage.speed = { 1: 2, 2: 4, 4: .5, .5: 1 }[stage.speed]; $('speed').textContent = stage.speed + '×'; };
+$('speed').onclick = () => { stage.speed = { 1: 2, 2: 4, 4: .5, .5: 1 }[stage.speed]; $('speed').firstChild.data = stage.speed + '×'; };
 
 // ---- Compare ----
 let rivalData = null;

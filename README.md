@@ -1,77 +1,163 @@
+<div align="center">
+
 # Git After Dark
 
-Watch a Git repository grow into a pixel-art skyline. Rewind to the first commit, follow the busiest folders and save a city for your README.
+**You've spent years building software. Now see the city you've built.**
 
-![A sample project with ten illuminated towers along a waterfront at dusk](examples/skyline.svg)
+[![react/react drawn as a pixel-art city at night](docs/images/react.svg)](https://rajithdev.github.io/git-after-dark/?c=react/react)
 
-The image above uses fictional history from **pixel-forge**. Each foreground tower is a directory or file. The train, moon and distant buildings are scenery.
+[**Open the live site**](https://rajithdev.github.io/git-after-dark/) · [Add it to your README](#add-a-city-to-your-readme) · [Use it offline](#command-line) · [How it works](docs/ARCHITECTURE.md)
 
-## Try it in 30 seconds
+[![Tests](https://github.com/rajithdev/git-after-dark/actions/workflows/test.yml/badge.svg)](https://github.com/rajithdev/git-after-dark/actions/workflows/test.yml)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-b79aff)](LICENSE)
 
-Run these commands from the extracted project directory with Node.js 18+ and Git. There are no dependencies to install.
+</div>
 
-```sh
-node bin/after-dark.mjs --demo
+Paste a public repository or a username. Git After Dark reads its history and builds a pixel-art city from it: folders, contributors or repositories become towers, commits make them taller, and recent work turns the lights on.
+
+It runs in your browser. There is no account, no server and nothing to install.
+
+## Watch a repository grow
+
+Thirteen years of React, folder by folder. Every city has this timeline, and you can save it as a GIF or a video.
+
+![Thirteen years of react/react, growing from its first commit into a full skyline](docs/images/react-history.gif)
+
+## Reading the skyline
+
+| You see | It means |
+| --- | --- |
+| Height | Number of commits. The tallest building sets the scale. |
+| Lit windows | Activity in the last 30 days. |
+| Colour | Main language, based on GitHub's language colours. Contributors get a colour from their name. |
+| Clock tower, station, Kilo Tower, airport, space station | 100, 500, 1,000, 5,000 and 10,000 commits. |
+| Lighthouse, Ferris wheel, fireworks | A 14-day streak, 10 contributors, the week of a repository's anniversary. |
+| Traffic, distant towers, moon, weather | Scenery. They carry no data. |
+
+The numbers are real. When GitHub only gives part of a history, the page says which part is missing instead of guessing. [What can be missing](#limits-worth-knowing) is listed below.
+
+## Add a city to your README
+
+[![sindresorhus drawn as a pixel-art city under an aurora](docs/images/sindresorhus.svg)](https://rajithdev.github.io/git-after-dark/?c=sindresorhus&theme=aurora)
+
+This picture is an animated SVG. The easiest way to get yours is the [README section of the site](https://rajithdev.github.io/git-after-dark/#readme), which fills in everything below for you.
+
+**1.** Create `.github/workflows/git-after-dark.yml` in your profile repository (`you/you`) or any other repository:
+
+```yaml
+name: Git After Dark
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/git-after-dark.yml]
+permissions:
+  contents: write
+jobs:
+  city:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rajithdev/git-after-dark@v1
+        with:
+          target: your-username
+          theme: midnight-tokyo
 ```
 
-Open **git-after-dark.html** in a browser and press **Play**. Click a building to see commits and line changes, or turn on **Labels** to see how the buildings map to the code. Use **Load repo** to import another history locally.
-
-## Draw your project
-
-```sh
-node bin/after-dark.mjs /path/to/your/repo -o city.html
-node bin/after-dark.mjs /path/to/your/repo --theme Aurora -o skyline.svg
-```
-
-The HTML viewer works offline. The SVG is a standalone image with an animated train and stars in viewers that support CSS animation. Motion stops when the viewer requests reduced motion. For a still image, choose **Export → PNG image** in the HTML viewer.
-
-To add a city to a GitHub README, copy the SVG beside the README and insert this line.
+**2.** Paste this into `README.md`:
 
 ```md
-![Project activity skyline](skyline.svg)
+[![My GitHub history as a pixel-art city](git-after-dark.svg)](https://rajithdev.github.io/git-after-dark/?c=your-username)
 ```
 
-Regenerate the image with `--force` when you want to refresh it. The image is a snapshot of the history at generation time.
+The workflow draws the city once a night and commits the file only when it changed. The image is stored in your own repository, so it does not depend on a service staying online.
 
-## Controls and CLI options
+<details>
+<summary><b>All options</b></summary>
 
-| Option | Effect |
-| --- | --- |
-| `[path]` | Local Git working tree. Defaults to the current directory. |
-| `-o file.html` or `-o file.svg` | Choose the output path and format. Default is `git-after-dark.html`. |
-| `--depth 1`, `2` or `3` | Group by up to this many directory levels. Root files share `/`. |
-| `--files` | Give individual file paths their own buildings. |
-| `--labels` | Show names on the buildings. Long names are shortened in the image. |
-| `--theme Twilight` | Also accepts `Aurora` and `Ember`. |
-| `--name "Night Shift"` | Override the repository title. |
-| `--demo` | Generate a deterministic one-year example without reading Git. |
-| `--force` | Overwrite the selected output if it exists. |
+| Input | Default | |
+| --- | --- | --- |
+| `target` | this repository | A username, or `owner/repo` |
+| `theme` | `twilight` | `midnight-tokyo`, `cyberpunk`, `aurora`, `sunset`, `winter`, `monochrome`, `retro`, `ember` |
+| `output` | `git-after-dark.svg` | Also `.gif` (growing over time) or `.png` |
+| `width`, `height` | `600`, `224` | In art pixels |
+| `by` | `folders` | Or `contributors`, for repositories |
+| `buildings` | `10` | 3 to 24 |
+| `transparent` | `false` | Leaves out sky and water |
+| `labels` | `false` | Names above the buildings |
+| `caption` | `true` | Name and number of commits |
+| `hour` | `0` | Time of day, 0 to 23 |
+| `weather` | `auto` | `clear`, `rain` or `snow` |
+| `commit` | `true` | Set to `false` to handle the file yourself |
+| `token` | `github.token` | Used for reading public data |
 
-Automatic grouping picks the shallowest of the first three directory depths that yields at least five groups. Smaller repositories fall back to individual files. If you have a single day of activity, playback is disabled and the building details and exports still work.
+Outputs: `file` and `changed`.
 
-## How to read the skyline
+GitHub pauses scheduled workflows in public repositories after 60 days without activity. If your city stops updating, open the Actions tab and switch the workflow back on.
 
-- **Height** grows with cumulative commits on a power scale. The tallest building in the full history sets the scale throughout playback.
-- **Window lights** reflect the share of activity in the trailing 30 UTC days. The renderer uses a fixed pattern per building and caps brightness. A few windows stay on even in inactive areas.
-- **Timeline bars** count repository commits in equal time intervals. A commit touching three files under one directory counts once for that directory. A commit can touch several buildings.
-- **Coverage** includes up to ten areas ranked by total commit count for the full history. Their positions stay fixed. A building appears on its first active day. The header includes commits outside the top ten.
-- **History** follows non-merge commits reachable from HEAD, grouped by UTC committer date. Renames count as a deletion and an addition. Binary changes count as touches with zero line totals. Only locally available commits are visible in shallow clones.
+</details>
 
-## Privacy and large histories
+A transparent city sits on light and dark pages alike:
 
-The CLI reads Git metadata locally. No account, API key, server or analytics is involved. Keep raw log files private. They contain file paths, timestamps and line counts. Generated HTML includes the report title, selected paths and daily aggregates. Review these before sharing. For a private project, export SVG or PNG with **Labels** off and **Include repo & date** unchecked.
+![A cyberpunk skyline with a transparent background](docs/images/transparent.svg)
 
-The CLI and browser importer accept up to 64 MiB of log data. To explore just the latest 5,000 non-merge commits, run the following in the target repository with Bash or zsh. Pick a fresh output filename, then select that file in **Load repo**.
+## Nine themes
+
+![The same fictional sample project in nine themes](docs/images/themes.png)
+
+Each one works at any time of day, with rain, snow or clear skies.
+
+## Command line
+
+For private code, for complete folder history, or for working on a train. Needs Node.js 18 or newer and Git. It has no dependencies.
 
 ```sh
-git log -n 5000 --no-merges --no-renames --format=@%ct --numstat -z --no-ext-diff --no-textconv --no-color > ~/after-dark-sample.log
+npx github:rajithdev/git-after-dark path/to/repo                  # interactive page, one offline file
+npx github:rajithdev/git-after-dark path/to/repo -o skyline.svg   # animated picture
+npx github:rajithdev/git-after-dark facebook/react -o react.gif   # a public repository, growing over time
+npx github:rajithdev/git-after-dark path/to/repo --stats          # numbers only
 ```
 
-## Development
+`--help` lists the rest: themes, sizes, labels, social cards, transparent PNGs.
+
+Reading a local repository makes no network requests. The page it writes cannot make any either.
+
+## Also in the city
+
+- **Compare** two repositories or two people on one height scale: [Vue and Svelte](https://rajithdev.github.io/git-after-dark/?c=vuejs/core&vs=sveltejs/svelte).
+- **Characters** such as Night Owl, Weekend Warrior or Sleeping City. Each comes with the number that earned it.
+- **Social cards** for LinkedIn, X, Reddit and stories.
+- **Links** that keep the theme, weather and time of day.
+- A few things we would rather not list. Try the moon.
+
+## Limits worth knowing
+
+- Without a token, GitHub allows 60 API requests an hour from one network. A new city uses between about 5 and 35. Popular repositories come from ready-made snapshots, and cities you have opened are kept in your browser for six hours. You can add your own token on the site; it stays in the tab's memory.
+- In the browser, a person's city covers commits in **their own** public repositories. Above 900 commits it is an even sample across the years, and is labelled as a sample. The GitHub Action reads the full contribution calendar instead.
+- In the browser, large repositories show exact folder totals but no folder timeline. The contributor view has a timeline. The command line has both.
+- GitHub lists at most 500 contributors per repository, and leaves merge commits out of its statistics.
+- Commit count is not a measure of effort or quality. It is a nice way to grow a city.
+
+## Privacy
+
+The site has no analytics, cookies or backend. Apart from loading the page itself, your browser talks only to `api.github.com`. History files you open are read on your device and never stored. The Action refuses to draw a private repository anywhere except inside that repository.
+
+## Contributing
+
+New themes, tower shapes and landmarks are good places to start, and none of them need a build step. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/rajithdev/git-after-dark/labels/good%20first%20issue). Plans live in [ROADMAP.md](ROADMAP.md).
 
 ```sh
-node --test
-node bin/after-dark.mjs --demo -o examples/skyline.svg --force
+git clone https://github.com/rajithdev/git-after-dark.git
+cd git-after-dark
+npm start   # http://localhost:4173
+npm test
 ```
 
-The shared parser lives in `src/history.js`, the SVG renderer in `src/skyline.js`, and the interactive controls in `viewer/`. The builder inlines the scripts, styles and aggregate data into one file. The test suite creates a temporary Git repository and checks the generated viewer with a small DOM stub. For manual checks, open the demo on desktop and mobile, play the timeline, inspect a tower, change theme and download both formats.
+## Thanks to
+
+[Gource](https://github.com/acaudwell/Gource), [snk](https://github.com/Platane/snk), [github-profile-3d-contrib](https://github.com/yoshi389111/github-profile-3d-contrib), [gh-skyline](https://github.com/github/gh-skyline), [git-city](https://github.com/srizzon/git-city) and [Gitropolis](https://github.com/Fengzdadi/gitropolis) all turn Git history into something worth looking at. If you like this one, look at those too.
+
+The typefaces on the site are [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and [Geist](https://github.com/vercel/geist-font), both under the SIL Open Font License.
+
+[MIT](LICENSE) © Rajith Raja

@@ -90,6 +90,19 @@
     "folders": "godotengine-godot.folders.json",
     "contributors": "godotengine-godot.contributors.json"
    }
+  },
+  {
+   "name": "neovim/neovim",
+   "names": [
+    "neovim/neovim"
+   ],
+   "theme": "twilight",
+   "note": "An old town, renovated",
+   "featured": false,
+   "files": {
+    "folders": "neovim-neovim.folders.json",
+    "contributors": "neovim-neovim.contributors.json"
+   }
   }
  ]
 }

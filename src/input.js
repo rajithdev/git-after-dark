@@ -16,7 +16,7 @@ export function parseTarget(input) {
   else if (/^[a-z][a-z\d+.-]*:/i.test(text) || /^(?:www\.|[\w-]+\.(?:com|org|io|dev|net)\/)/i.test(text)) return { error: 'Only github.com links work here for now.' };
   else path = text.replace(/^@/, '');
   const parts = path.split(/[?#]/)[0].split('/').filter(Boolean);
-  if (url && parts[0]?.toLowerCase() === 'orgs' && parts[1]) parts.shift();
+  if (url && parts[0]?.toLowerCase() === 'orgs' && parts[1]) { parts.shift(); parts.length = 1; }
   const [owner, second] = parts;
   if (!owner) return { error: 'That link has no repository or username in it.' };
   if (url && RESERVED.has(owner.toLowerCase())) return { error: 'That is a GitHub page, not a repository or a profile.' };

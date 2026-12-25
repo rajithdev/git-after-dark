@@ -1,0 +1,18 @@
+name: Something is broken
+description: A wrong number, an odd-looking city or an error
+labels: [bug]
+body:
+  - type: input
+    id: target
+    attributes: { label: Which city?, description: "A link, owner/repo or username. Leave out private names.", placeholder: "https://rajithdev.github.io/git-after-dark/?c=..." }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes: { label: Where?, options: [Website, Command line, GitHub Action, README picture] }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Browser or Node.js version }

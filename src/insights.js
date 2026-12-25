@@ -67,7 +67,7 @@ export function personality(data, s = stats(data)) {
   if (!data.sampled && !data.still && data.complete !== false && span >= 12) {
     add('steady', 'Consistent Builder', steady / .74, 'Brick by brick, week after week.', `Active in ${num(weeks.size)} of ${num(span)} weeks`);
     const top = [...data.rows].sort((a, b) => b[1] - a[1]).slice(0, Math.max(1, Math.round(data.rows.length * .1))).reduce((n, r) => n + r[1], 0) / Math.max(1, s.counted);
-    if (!data.step) add('sprint', 'Sprinter', top / .52, 'Quiet for ages, then a whole district overnight.', `The busiest tenth of active days holds ${Math.round(top * 100)}% of commits`);
+    if (!data.step && data.rows.length >= 20) add('sprint', 'Sprinter', top / .52, 'Quiet for ages, then a whole district overnight.', `The busiest tenth of active days holds ${Math.round(top * 100)}% of commits`);
   }
   if (data.kind === 'user') { add('polyglot', 'Polyglot', s.languages.length / 7, 'Every street sign in a different language.', `${s.languages.length} main languages across public repositories`); if (s.areas >= 12 && !data.org) add('planner', 'City Planner', s.areas / 34, 'Always breaking ground somewhere new.', `Commits spread over ${num(s.areas)} repositories`); }
   if (s.people >= 40) add('metropolis', 'Metropolis', Math.min(1.6, s.people / 130), 'So many builders that nobody knows all the shortcuts.', `${data.peopleCapped ? 'At least ' : ''}${num(s.people)} contributors`);
