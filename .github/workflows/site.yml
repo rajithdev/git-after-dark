@@ -13,9 +13,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       # Weekly runs refresh the Explore cities. If one cannot be read, its committed snapshot stays.
       - name: Refresh snapshots
@@ -24,7 +24,7 @@ jobs:
         env: { GITHUB_TOKEN: "${{ github.token }}" }
       - run: node --test test/site.test.js
       - run: mkdir _site && cp -r web/. _site/ && cp -r src _site/src && rm _site/src/*.mjs _site/src/local.js _site/src/link.js && touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -32,4 +32,4 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.deployment.outputs.page_url }}" }
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

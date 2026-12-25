@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.woff2 binary
+web/gallery/*.json linguist-generated
+docs/images/* linguist-generated
+examples/* linguist-generated

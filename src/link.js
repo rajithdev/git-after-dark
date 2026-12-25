@@ -5,7 +5,7 @@ import { posix } from 'node:path';
 
 const root = new URL('..', import.meta.url);
 /** Site paths look like /js/app.js and /src/city.js. On disk the first kind lives in web/. */
-export const readSite = path => readFileSync(new URL((path.startsWith('/src/') ? '.' : './web') + path, root), 'utf8');
+export const readSite = path => readFileSync(new URL((path.startsWith('/src/') ? '.' : './web') + path, root), 'utf8').replaceAll('\r\n', '\n'); // Windows checkouts may use CRLF
 
 export function link(entry) {
   const done = new Map(), order = [];

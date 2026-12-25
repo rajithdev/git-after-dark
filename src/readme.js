@@ -23,7 +23,7 @@ jobs:
   city:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ${PROJECT}@v1
         with:
 ${options.map(line => '          ' + line).join('\n')}

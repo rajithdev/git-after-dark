@@ -21,7 +21,7 @@ test('the output cannot leave the repository', t => {
   const dir = mkdtempSync(join(tmpdir(), 'gad-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, 'repo', 'docs'), { recursive: true }); mkdirSync(join(dir, 'outside')); symlinkSync(join(dir, 'outside'), join(dir, 'repo', 'link'));
   const root = join(dir, 'repo');
-  assert.match(safePath(root, 'docs/new/city.svg'), /docs\/new\/city\.svg$/);
+  assert.match(safePath(root, 'docs/new/city.svg'), /docs[\\/]new[\\/]city\.svg$/);
   for (const bad of ['../x.svg', '/tmp/x.svg', 'docs/../../x.svg', 'link/x.svg', '.git/x.svg', '.GIT/hooks/x.svg', '.']) assert.throws(() => safePath(root, bad), /inside the repository/, bad);
 });
 test('nightly redraws are not counted as activity', t => {
