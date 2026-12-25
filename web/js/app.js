@@ -4,7 +4,7 @@ import { download, toCanvas, toPNG, toGIF, toVideo, videoType } from './files.js
 import { parseTarget, targetName, sameTarget } from '../src/input.js';
 import { palette, themeList, themes, themeId } from '../src/themes.js';
 import { command, demo, lastDay, parseLog, snapshot } from '../src/history.js';
-import { achievements, hourName, milestoneIds, personality, stats } from '../src/insights.js';
+import { achievements, DAYS, hourName, milestoneIds, personality, stats } from '../src/insights.js';
 import { cardSizes, drawCard, factLine } from '../src/card.js';
 import { City, areaPaint } from '../src/city.js';
 import { Surface, toHex } from '../src/pixels.js';
@@ -165,8 +165,12 @@ function records() {
   $('omitted').textContent = data.omitted ? `${plural(data.omitted, 'smaller one')} did not fit in this skyline.` : '';
   const clock = $('clock');
   if (s.peak) {
-    const top = Math.max(...s.peak.byHour);
-    clock.replaceChildren(el('div', { className: 'hours', role: 'img', 'aria-label': `Commits by hour. The peak is ${hourName(s.peak.hour)}.` }, ...s.peak.byHour.map((n, h) => el('span', { className: h < 5 || h > 21 ? 'late' : '', title: `${hourName(h)}: ${num(n)}`, style: { height: 100 * n / top + '%' } }))), el('div', { className: 'axis' }, ...['midnight', '6 am', 'noon', '6 pm', 'midnight'].map(t => el('span', {}, t))),
+    const top = Math.max(1, ...s.peak.byHour), dayTop = Math.max(1, ...s.peak.byDay);
+    clock.replaceChildren(
+      el('div', { className: 'hours', role: 'img', 'aria-label': `Commits by hour. The peak is ${hourName(s.peak.hour)}.` }, ...s.peak.byHour.map((n, h) => el('span', { className: h < 5 || h > 21 ? 'late' : '', title: `${hourName(h)}: ${num(n)}`, style: { height: 100 * n / top + '%' } }))),
+      el('div', { className: 'axis' }, ...['midnight', '6 am', 'noon', '6 pm', 'midnight'].map(t => el('span', {}, t))),
+      el('div', { className: 'days', role: 'img', 'aria-label': `Commits by weekday. The peak is ${s.peak.dayName} (${DAYS.map((name, d) => `${name}: ${num(s.peak.byDay[d])}`).join(', ')}).` }, ...s.peak.byDay.map((n, d) => el('span', { className: d === 0 || d === 6 ? 'weekend' : '', title: `${DAYS[d]}: ${num(n)}`, style: { height: 100 * n / dayTop + '%' } }))),
+      el('div', { className: 'axis day-axis', 'aria-hidden': 'true' }, ...DAYS.map(d => el('span', {}, d.slice(0, 3)))),
       el('p', { className: 'small' }, `Most active on ${s.peak.dayName}s, around ${hourName(s.peak.hour)}. From ${s.peak.note || plural(s.peak.from, 'commit')}, on each author’s own clock.`));
   } else clock.replaceChildren(el('p', { className: 'small' }, 'Not enough timed commits to say.'));
   const weights = s.languages.slice(0, 6), sum = s.languages.reduce((n, l) => n + l[1], 0), color = n => langColor(n) || '#8d89c0';

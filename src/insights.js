@@ -2,7 +2,7 @@
 import { snapshot, lastDay, dateOf } from './history.js';
 import { landmarks } from './landmarks.js';
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const num = n => n.toLocaleString('en-US');
 export const hourName = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
 

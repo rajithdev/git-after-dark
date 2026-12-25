@@ -25,6 +25,10 @@ test('a pasted link becomes a city with an address that can be shared', async ({
   await expect(page.locator('#list tr')).toHaveCount(4);
   await expect(page.locator('#list')).toContainText('<img src=x onerror=alert(1)>');
   await expect(page.locator('main img:not(#preview img)')).toHaveCount(0);
+  await expect(page.locator('#clock .days')).toHaveAttribute('role', 'img');
+  await expect(page.locator('#clock .days')).toHaveAttribute('aria-label', /^Commits by weekday\. The peak is /);
+  await expect(page.locator('#clock .days span')).toHaveCount(7);
+  await expect(page.locator('#clock .day-axis span')).toHaveText(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
   await page.goBack(); await expect(page.locator('body')).toHaveClass('home');
   await page.goForward(); await settled(page); await expect(page.locator('#name')).toHaveText('ada/engine');
 });
