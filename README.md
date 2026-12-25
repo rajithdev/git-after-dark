@@ -19,7 +19,7 @@ It runs in your browser. There is no account, no server and nothing to install.
 
 ## Watch a repository grow
 
-Thirteen years of React, folder by folder. Every city has this timeline, and you can save it as a GIF or a video.
+Thirteen years of React, folder by folder. Play the timeline on the site and save it as a GIF or a video. ([Which views have one?](#limits-worth-knowing))
 
 ![Thirteen years of react/react, growing from its first commit into a full skyline](docs/images/react-history.gif)
 
