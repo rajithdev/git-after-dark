@@ -1,0 +1,14 @@
+{
+  "name": "git-after-dark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turn local Git history into an interactive pixel-art skyline.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "bin": { "git-after-dark": "./bin/after-dark.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/after-dark.mjs --demo",
+    "start": "node bin/after-dark.mjs"
+  }
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Git After Dark</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><nav>
+  <div class="brand"><svg viewBox="0 0 34 32" width="36" height="34" aria-hidden="true" shape-rendering="crispEdges">
+  <path fill="#a88aff" d="M1 29V15h8v14zm10 0V7h5V1h2v6h3v22zm12 0V12h9v17z"/>
+  <path fill="#151329" d="M4 18h2v3H4zm0 6h2v3H4zm10-13h4v3h-4zm0 6h4v3h-4zm0 6h4v6h-4zm12-8h3v3h-3zm0 6h3v3h-3z"/>
+  <path fill="#ffd7a3" d="M27 1h2v6h-2zm-2 2h6v2h-6zM14 11h4v3h-4z"/></svg>Git After Dark</div>
+  <div class="tools">
+    <button class="plain" id="help" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
+    <button id="load" aria-label="Load repo"><i data-icon="folder"></i><span>Load repo</span></button>
+    <div class="popup">
+      <button id="export" class="primary" aria-label="Export" aria-expanded="false"><i data-icon="save"></i><span>Export</span><i data-icon="down"></i></button>
+      <div id="downloads" class="menu" hidden>
+        <button id="svg">Animated SVG</button><button id="png">PNG image</button>
+        <label><input id="caption" type="checkbox" checked> Include repo &amp; date</label>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main>
+<section class="summary">
+  <div class="title"><i data-icon="repo"></i><h1 id="name"></h1><span id="demo">Demo</span></div>
+  <div class="stats"><span><i data-icon="commit"></i><b id="total"></b> <span id="commitWord">commits</span></span><span><i data-icon="city"></i><b id="districts"></b> <span id="buildingWord">buildings</span></span></div>
+</section>
+<section class="card" id="card">
+  <div class="stage">
+    <div id="art"></div>
+    <div id="targets"></div>
+    <div id="tooltip" hidden></div>
+    <div class="controls">
+      <div class="popup"><button id="theme" aria-expanded="false"><i data-icon="moon"></i><span id="current">Twilight</span><i data-icon="down"></i></button>
+        <div id="themes" class="menu" hidden></div></div>
+      <div class="tools">
+        <button id="labels" aria-label="Show labels" aria-pressed="false"><i data-icon="tag"></i><span>Labels</span></button>
+        <button id="expand" title="Toggle focus view" aria-label="Toggle focus view" aria-pressed="false"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="timeline">
+    <button id="play" class="primary" aria-label="Play history"><i data-icon="play"></i></button>
+    <div class="track"><div id="bars"></div><input aria-label="History date" type="range" id="range"><div id="ticks"></div></div>
+    <div class="time"><span id="date"></span><button id="speed" title="Change playback speed">1×</button></div>
+  </div>
+</section>
+<section class="detail">
+  <div class="heading"><h2>City breakdown</h2><span id="hint">Select a building to inspect it</span></div>
+  <p id="omitted" hidden></p>
+  <div class="scroll"><table>
+    <thead><tr><th id="group">Directory</th><th><button data-sort="count">Commits</button></th><th><button data-sort="plus">Added</button></th><th><button data-sort="minus">Deleted</button></th><th><button data-sort="last">Last change</button></th></tr></thead>
+    <tbody id="list"></tbody>
+  </table></div>
+</section>
+<footer>Git After Dark <span>Generated locally · No network requests</span></footer>
+</main>
+<dialog id="info"><button class="close" aria-label="Close">×</button>
+<h2>Reading your city</h2>
+<p>Each foreground building represents a directory or file. The skyline shows up to ten areas with the most commits across the full history. The distant city is decoration.</p>
+<h3>Height</h3><p>Buildings grow with cumulative commits. The scale stays fixed as you rewind. One commit can touch multiple buildings.</p>
+<h3>Lights</h3><p>More windows light up when a larger share of a building’s activity happened in the last 30 days.</p>
+<h3>Time</h3><p>Press play or drag the timeline to travel through history. Bars show commit volume. Dates use UTC. Click a building or a table row to pin its details.</p>
+<button class="primary done">Got it</button>
+</dialog>
+<dialog id="importer"><button class="close" aria-label="Close">×</button>
+<h2>Load your repository</h2>
+<p>Run this inside your Git repository in Bash or zsh. It writes a local history file in your home folder. Use a fresh filename if it already exists.</p>
+<div class="code"><code id="command"></code><button id="copy">Copy</button></div>
+<p class="muted">The file contains paths, timestamps and change counts. Keep it private. This viewer processes it on your device.</p>
+<div class="fields"><label>Repository name<input id="repo" maxlength="80" placeholder="my-project"></label><label>Group by<select id="depth"><option value="auto">Automatic</option><option value="1">Top folders</option><option value="2">Two levels</option><option value="3">Three levels</option><option value="files">Individual files</option></select></label></div>
+<label id="choose"><i data-icon="folder"></i> Choose history file<input id="file" type="file"></label>
+<p id="error" role="alert"></p>
+<button id="reset" class="plain">Return to original skyline</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script type="module">/*APP*/</script>
+</body></html>

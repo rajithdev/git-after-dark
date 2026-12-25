@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,mkdirSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const bin=fileURLToPath(new URL('../bin/after-dark.mjs',import.meta.url));
+
+test('CLI reads a real repository, excludes private text and protects existing output',t=>{
+  const cwd=mkdtempSync(join(tmpdir(),'git after dark '));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  const run=(cmd,...args)=>execFileSync(cmd,args,{cwd,encoding:'utf8',stdio:'pipe'});
+  const git=(...args)=>run('git','-c','user.name=Sample User','-c','user.email=test@example.com','-c','commit.gpgsign=false',...args);
+  git('init','-q');
+  mkdirSync(join(cwd,'src'));
+  writeFileSync(join(cwd,'src','index.js'),'PRIVATE CONTENT\n');
+  git('add','src');git('commit','-qm','SECRET MESSAGE');
+  writeFileSync(join(cwd,'readme.txt'),'text\n');
+  git('add','.');git('commit','-qm','hello');
+  run(process.execPath,bin,'--depth','1','-o','report.html');
+  const html=readFileSync(join(cwd,'report.html'),'utf8');
+  assert.doesNotMatch(html,/PRIVATE CONTENT|SECRET MESSAGE|Sample User|test@example.com|index\.js/);
+  const data=JSON.parse(html.match(/application\/json">(.+?)<\/script>/)[1]);
+  assert.deepEqual(data.names,['/','src/']);
+  assert.equal(data.rows.reduce((n,r)=>n+r[1],0),2);
+  assert.throws(()=>run(process.execPath,bin,'-o','report.html'),/Output exists/);
+  run(process.execPath,bin,'--files','--theme','Ember','--labels','-o','poster.svg');
+  assert.match(readFileSync(join(cwd,'poster.svg'),'utf8'),/src\/index.js/);
+});
